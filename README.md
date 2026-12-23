@@ -65,7 +65,7 @@ Every team server serves the same API at `/api/`. The contract is [`api/openapi.
 
 ### The apps
 
-- **Web (`frontend/`).** Built into each team's server image and served from the team's own origin. A production build without `VITE_API_URL` talks to the origin it was served from. For development, `VITE_API_URL` points it at a server (`http://localhost:8000` by default), and `VITE_APPLE_CLIENT_ID` sets the Sign in with Apple Services ID.
+- **Web (`frontend/`).** Built into each team's server image and served from the team's own origin. A production build without `VITE_API_URL` talks to the origin it was served from. For development, `VITE_API_URL` points it at a server (`http://localhost:8000` by default), `VITE_SCYTHE_DOMAIN` is the domain the teams' servers are under on whichever host runs them (`fly.dev` by default; an invite code opens `https://scythe-team-<team>.<domain>`), and `VITE_APPLE_CLIENT_ID` sets the Sign in with Apple Services ID.
 - **Notifications.** A member can turn on nudges as browser notifications on the account page (`frontend/src/lib/push.ts`, `frontend/public/sw.js`): standard Web Push from the team's server. On an iPhone, add Scythe to the Home Screen first (`public/manifest.webmanifest`).
 - **iOS** (a separate, private repo). It talks to the same API and reads and writes the same files.
 
