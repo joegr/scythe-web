@@ -53,7 +53,7 @@ Feature: Choosing the resolution
   Scenario: The whole list is reachable
     When I open the resolution picker
     And I filter to "LD"
-    Then I can scroll through all 235 LD resolutions
+    Then I can scroll through every LD resolution the NSDA has published
 
   @built
   Scenario: A custom resolution reads as the resolution everywhere

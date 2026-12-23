@@ -100,7 +100,7 @@ export function wake() {
   void fetch(`${config.apiBase()}/healthz`, { cache: 'no-store', mode: 'no-cors' }).catch(() => {})
 }
 
-/** A server starting up answers nothing, or 502, 503 or 504 from Fly's proxy. */
+/** A server starting up answers nothing, or 502, 503 or 504 from its host's proxy. */
 const starting = (e: unknown) => e instanceof ApiError && [0, 502, 503, 504].includes(e.status)
 
 /** `send`, again while the server is still starting: up to WAKE_WAIT in all, `onWait` told when it waits. */

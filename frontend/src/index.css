@@ -242,6 +242,14 @@ textarea.card-tag.scan-line { font-weight: 600; }
 .timer-blocks { padding-left: 0; list-style: none; }
 .timer-blocks li[aria-current="step"] .link { background: var(--button-on); box-shadow: inset 3px 0 0 var(--ink); }
 .timer-log li { font-variant-numeric: tabular-nums; }
+/* ---------- what was said in a round (features/25, 26): a line read from a card is underlined, as a card's marks are ---------- */
+.said > * + * { margin-top: .9rem; }
+.said p { white-space: pre-wrap; overflow-wrap: anywhere; }
+.said h3 { margin-top: 2.5rem; }
+.said h4 { margin-top: 1.75rem; }
+.check { display: flex; gap: .6rem; align-items: baseline; }
+.practice-status:empty { display: none; }
+.practice-mine { border-top: 2px solid var(--ink); padding-top: 1.25rem; }
 /* While a round runs, the clock floats in a corner over every page; on a phone, a bar across the bottom. */
 .timer-float { position: fixed; right: 1rem; bottom: 1rem; z-index: 4; display: flex; gap: .5rem; align-items: center;
   background: var(--paper); border: 1px solid var(--ink); padding: .4rem .5rem .4rem .75rem; font-variant-numeric: tabular-nums; }
