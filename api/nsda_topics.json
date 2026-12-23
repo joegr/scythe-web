@@ -72,6 +72,13 @@
  {
   "event": "ld",
   "season": "2026-2027",
+  "period": "January/February",
+  "resolution": "Resolved: The use of artificial intelligence for offensive military operations is immoral.",
+  "slug": "ld-2026-27-janfeb-use-artificial"
+ },
+ {
+  "event": "ld",
+  "season": "2026-2027",
   "period": "November/December",
   "resolution": "Resolved: De-extinction is unethical.",
   "slug": "ld-2026-27-novdec-de-extinction-unethical"
@@ -1713,6 +1720,13 @@
   "period": "1980 National Speech & Debate Tournament",
   "resolution": "Resolved: The strength of the present methods of funding the social security system outweighs the weaknesses.",
   "slug": "ld-1979-80-nats-strength-present-methods"
+ },
+ {
+  "event": "pf",
+  "season": "2026-2027",
+  "period": "January",
+  "resolution": "Resolved: In the United States, the benefits of big box retailers outweigh the harms.",
+  "slug": "pf-2026-27-january-benefits-big-box"
  },
  {
   "event": "pf",
