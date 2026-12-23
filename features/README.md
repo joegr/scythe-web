@@ -52,6 +52,8 @@ Other tags:
 - `@phone`: runs only in the phone project, a Pixel 7 in Chrome whose camera sees a printed card (e2e/fixtures/card.mjpeg); every other scenario runs on a desktop browser. It's the web app on a phone, not the iPhone app.
 - `@two-debaters`: two browsers on the same card.
 - `@slow`: waits on background work or a live article fetch, usually 1–5 minutes.
+- `@practice`: debates the practice service (joegr/db8), so it needs a checkout of it beside the server. The rounds are against canned debaters: no model, and nothing sent anywhere. A release's run has it; pull request checks and the live run leave it out.
+- `@iphone`: only the iPhone and iPad app does this (joegr/scythe-ios). The browser run leaves it out, and the app's own tests cover it.
 - `@ocr`: reads a real picture, so it needs the shared OCR service (joegr/scythe-ocr) as well as a team server. Server checks skip it; the live run against a deployed team runs it, and the OCR service is tested on its own.
 
 ## Where things stand

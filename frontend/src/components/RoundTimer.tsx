@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { LiveSummary } from '../lib/live'
+import { offer } from '../lib/practice'
 import {
   clock, close, customFormats, drives, end, follow, forgetFormat, FORMATS, goTo, keepFormat, lengthOf, openCase, prepLeft,
   ran, save, setNotes, speechLeft, start, takeOverRound, teamCases, teamRounds, toggleSpeech, togglePrep, useRound,
   type CaseRef, type Format, type Round, type SavedRound,
 } from '../lib/round'
 import { useSignedIn } from '../lib/session'
+import { decide } from '../lib/tournaments'
 
 /** The current time, every quarter second while something runs. */
 function useNow(running: boolean): number {
@@ -50,7 +52,23 @@ function Formats() {
         ))}
         <button className="link" onClick={() => setWriting(true)}>custom times</button>
       </div>
+      <More />
     </section>
+  )
+}
+
+/** The other ways into a round, and the rounds already saved. Practice only where the team has it (features/26). */
+function More() {
+  const signedIn = useSignedIn()
+  const [practice, setPractice] = useState(false)
+  useEffect(() => { if (signedIn) offer().then((o) => setPractice(o.available), () => setPractice(false)) }, [signedIn])
+  if (!signedIn) return null
+  return (
+    <div className="row">
+      {practice && <Link className="link" to="/practice">practice against the computer</Link>}
+      <Link className="link" to="/tournaments">tournaments</Link>
+      <Link className="link" to="/rounds">saved rounds</Link>
+    </div>
   )
 }
 
@@ -258,9 +276,11 @@ function Log({ r }: { r: Round }) {
 // ---------------------------------------------------------------- the round is over
 
 function Ended({ r }: { r: Round }) {
-  const [title, setTitle] = useState('')
+  const [title, setTitle] = useState(r.match?.title ?? '')
+  const [winner, setWinner] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [undecided, setUndecided] = useState<string | null>(null)
   const [saved, setSaved] = useState<SavedRound | null>(null)
   const navigate = useNavigate()
   const another = (f: Format) => { close(); start(f) }
@@ -281,8 +301,10 @@ function Ended({ r }: { r: Round }) {
     <section className="stack timer-start">
       <h2>Saved</h2>
       <p>Round {saved.id}, {saved.title}, is in the team’s record{saved.cases.length ? `, with ${saved.cases.length} ${saved.cases.length === 1 ? 'case' : 'cases'}` : ''}.</p>
+      {undecided && <p className="error">{undecided} The round is saved: say who won on the tournament’s page.</p>}
       <div className="row">
-        <button className="action" onClick={() => another(r.format)}>another {r.format.name} round</button>
+        {r.match && <button className="action" onClick={() => { const n = r.match!.tournament; close(); navigate(`/tournaments/${n}`) }}>back to the bracket</button>}
+        <button className={r.match ? 'link' : 'action'} onClick={() => another(r.format)}>another {r.format.name} round</button>
         <button className="link" onClick={close}>another format</button>
         <button className="link" onClick={() => { close(); navigate('/') }}>close the timer</button>
       </div>
@@ -298,11 +320,22 @@ function Ended({ r }: { r: Round }) {
       <label>Notes
         <textarea className="field" rows={5} maxLength={50_000} value={r.notes} onChange={(e) => setNotes(e.target.value)} />
       </label>
+      {r.match && (
+        <div role="group" aria-label="Who won?">
+          <h3>Who won?</h3>
+          <div className="row">{r.match.sides.map((s) => <button key={s.place} className={`link${winner === s.place ? ' on' : ''}`} aria-pressed={winner === s.place}
+            onClick={() => setWinner(winner === s.place ? null : s.place)}>{s.name}</button>)}</div>
+        </div>
+      )}
       {error && <p className="error">{error}</p>}
       <div className="row">
         <button className="action" disabled={busy} onClick={async () => {
           setBusy(true); setError(null)
-          try { setSaved(await save(title)) } catch (e) { setError(`${(e as Error).message} The round stays here until it’s saved.`) } finally { setBusy(false) }
+          try {
+            const done = await save(title)
+            if (r.match && winner !== null) await decide(r.match.tournament, r.match.match, winner, done.id).catch((e) => setUndecided((e as Error).message))
+            setSaved(done)
+          } catch (e) { setError(`${(e as Error).message} The round stays here until it’s saved.`) } finally { setBusy(false) }
         }}>{busy ? 'saving…' : 'save the round'}</button>
         <button className="link" onClick={close}>let it go without saving</button>
       </div>

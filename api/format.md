@@ -8,7 +8,8 @@ sources/<n>.md   a source: JSON front matter, then the article's verbatim text
 scythe.json      the team's shared settings: labels, custom topics, the library's file and block order
 names.json       the team's names: people and organizations it added, and its verdicts on who a name is
 cases/<n>.md     a case: JSON front matter (id, title), then the case in Markdown
-rounds/<n>.md    a round the timer kept: JSON front matter (its times and what was opened when), then the notes
+rounds/<n>.md    a round the timer kept, or a practice round: JSON front matter (its times and what was opened when), then the notes
+tournaments/<n>.md  a tournament between members: JSON front matter (who's in, and who won each match)
 ```
 
 ## cards/&lt;n&gt;.md
@@ -142,6 +143,46 @@ Judge wanted more weighing.
 - **`cases`** are the cases opened during the round. The server works them out from the log.
 - **The notes** follow the front matter, as Markdown. They may be empty.
 - A round is saved once, when it ends. The server numbers it and refuses one that's malformed (`422`).
+
+**A practice round** (features/26) is the same file with one more key:
+
+```
+  "practice": {"resolution": "Resolved: …", "side": "Negative", "winner": "Affirmative"}
+```
+
+- `side` is the member's and `winner` the computer's decision, or `null` if it made none. `prep` is `null` and `log` is empty.
+- The member's notes come first, then `## What was said`: each speech under a `###` heading that says who gave it.
+- A line read from a card is a link to its words, `[“words”](/#/cards/12?words=3-48)`, as in a case. The server keeps the link only if those are the card's exact words there. Any other quote is plain text.
+
+## tournaments/&lt;n&gt;.md
+
+A knockout tournament between the team's members (features/27). Only the server writes it: one commit for the draw and one for each result.
+
+```
+---
+{
+  "id": 1,
+  "title": "Fall scrimmage",
+  "resolution": "Resolved: …",
+  "format": "LD",
+  "organizer": "ada",
+  "drawn": "2026-12-23T20:06:35Z",
+  "called_off": false,
+  "entrants": [
+    ["ada"],
+    ["dev"],
+    ["cleo"]
+  ],
+  "results": [
+    {"match": "1-2", "winner": 2, "round": 14, "by": "dev"}
+  ]
+}
+---
+```
+
+- **`entrants`** are the entries in the order they were drawn: member handles, one each in `LD` and two in `PF` and `Policy`. There are 2 to 32.
+- **The bracket isn't in the file.** It follows from the order of the entrants and the results, and `GET /api/tournaments/{n}` gives it worked out, round by round.
+- **`results`** hold the matches decided so far. `match` is the round and the match in it (`1-2` is the first round's second match), `winner` is a place in `entrants` counted from 0, `by` is who said so, and `round` is the saved round, or `null` if it wasn't run on the timer. A bye has no result.
 
 ## scythe.json labels
 

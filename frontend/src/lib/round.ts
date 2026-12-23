@@ -61,6 +61,9 @@ export interface Live {
   closed?: boolean
 }
 
+/** The tournament match a round is (features/27): what it's called, and who won is asked when it's saved. */
+export interface MatchRef { tournament: number; match: string; title: string; sides: { place: number; name: string }[] }
+
 export interface Round {
   id: string
   format: Format
@@ -75,6 +78,7 @@ export interface Round {
   /** Set once the round is over: it's then saved, or let go. */
   ended: string | null
   live?: Live | null
+  match?: MatchRef
 }
 
 // ---------------------------------------------------------------- storage: this browser only, shared by its tabs
@@ -178,9 +182,9 @@ function change(next: Round) {
   sync()
 }
 
-export function start(format: Format) {
+export function start(format: Format, match?: MatchRef) {
   set({ id: newId(), format, started: iso(), current: 0, used: format.blocks.map(() => 0), prepUsed: [0, 0], running: null,
-    log: [], notes: '', ended: null, live: null })
+    log: [], notes: '', ended: null, live: null, ...(match ? { match } : {}) })
   if (config.token()) void goLive()
 }
 

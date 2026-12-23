@@ -16,8 +16,11 @@ import DataPage from './pages/DataPage'
 import HomePage from './pages/HomePage'
 import LabelsPage from './pages/LabelsPage'
 import LibraryPage from './pages/LibraryPage'
+import PracticePage from './pages/PracticePage'
 import PrintPage from './pages/PrintPage'
+import RoundsPage, { RoundPage } from './pages/RoundsPage'
 import SearchPage from './pages/SearchPage'
+import TournamentsPage, { TournamentPage } from './pages/TournamentsPage'
 
 // A code another team's door sent here (?invite=), read once and taken out of the address bar.
 const ARRIVED = arrivedCode()
@@ -171,6 +174,11 @@ function Shell({ error }: { error: string | null }) {
               <Route path="/labels" element={<LabelsPage />} />
               <Route path="/account" element={<AccountPage />} />
               <Route path="/timer" element={<TimerPage />} />
+              <Route path="/practice" element={<PracticePage />} />
+              <Route path="/rounds" element={<RoundsPage />} />
+              <Route path="/rounds/:id" element={<RoundPage />} />
+              <Route path="/tournaments" element={<TournamentsPage />} />
+              <Route path="/tournaments/:id" element={<TournamentPage />} />
             </Routes>
           </main>
           {/* A round in progress floats over every page but the timer's own (features/25). */}

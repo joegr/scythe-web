@@ -20,6 +20,7 @@ The server itself is private. The iOS app is a separate, private repo.
   - each card is `cards/<n>.md`
   - each source is `sources/<n>.md`
   - each case is `cases/<n>.md`: a title, then the case in Markdown; written in the case editor (`/cases/`, served by the team's server); a line read from a card is `[“its exact words”](/#/cards/<n>?words=<start>-<end>)`, checked against the card when it's added, and opens the card with those words marked
+  - each round is `rounds/<n>.md` and each tournament `tournaments/<n>.md`
   - shared labels, custom topics and the library order are in `scythe.json`
 
   Every edit is a commit authored by the person who made it, under their public handle.
@@ -27,7 +28,7 @@ The server itself is private. The iOS app is a separate, private repo.
 - **The index is derived.** Search, the knowledge graph, spaCy tokens, entities and model suggestions are rebuilt from the files and never committed.
 - **Spans are token-aligned.** Every span is snapped to spaCy's tokens exactly as `doc.char_span(..., alignment_mode="expand")` would (see [`api/format.md`](api/format.md#token-alignment)).
 - **Accounts are Scythe's own, and a team's server is members only.** Nothing can be read or changed without signing in. A new account needs an invite code from one of the team's admins. People sign in with a passkey or an email + password. Sign in with Apple becomes available once the account holds a passkey.
-- **No LLMs anywhere.** The NLP is spaCy (`en_core_web_sm`) and nothing else.
+- **No LLM touches the record.** The NLP is spaCy (`en_core_web_sm`), and a team's server has no language model. The one place there is one is [practice rounds](features/26_practising_against_a_computer.feature), on a service of their own ([joegr/db8](https://github.com/joegr/db8)): it gets the resolution and the team's cards that fit it only when a member starts a round, and every quote it makes is checked against the card before the round is saved.
 
 ### Sign in
 
@@ -47,7 +48,7 @@ The rules:
 
 ### What Scythe should do
 
-[`features/`](features/) holds 18 Gherkin features, each scenario tagged `@built`, `@partly` or `@missing`. The server's CI runs them all in a browser against a throwaway server and this web app. [`features/README.md`](features/README.md) has the gap table.
+[`features/`](features/) holds the Gherkin features, each scenario tagged `@built`, `@partly` or `@missing`. The server's CI runs them all in a browser against a throwaway server and this web app. [`features/README.md`](features/README.md) has the gap table.
 
 ### The API
 
@@ -59,6 +60,7 @@ Every team server serves the same API at `/api/`. The contract is [`api/openapi.
 | `/api/git/…` | File-level record, as the apps save it: `GET file?path=`, `GET log?path=`, `POST cards {content}`, `PUT cards/<n> {content, sha, message}` (409 `{diverged, theirs}`), `POST cards/<n>/archive`, `POST sources {content \| url}`, `GET/PUT settings` |
 | `/cases/` | The case editor: a separate app on the team's server, with its own pages and its own API (`/cases/api/…`, a member's token) |
 | `/api/cards`, `/api/spans`, … | Structured edits: each is a commit, then a re-index. Also `history` and `backlinks`. |
+| `/api/rounds`, `/api/tournaments`, `/api/practice` | Saved rounds, tournaments between members, and practice rounds against the computer |
 | `/api/search`, `/api/graph/…` | Full-text search and the knowledge graph |
 | `/api/spacy/…`, `/api/model` | DocBin, Doc JSON and Prodigy exports and imports (an import is one commit), spancat training, suggestions |
 | `/.well-known/apple-app-site-association` | `webcredentials` for the iOS app's passkeys |

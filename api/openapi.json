@@ -891,6 +891,98 @@
         "title": "PasswordIn",
         "type": "object"
       },
+      "PracticeIn": {
+        "properties": {
+          "first": {
+            "default": "pro",
+            "enum": [
+              "pro",
+              "con"
+            ],
+            "title": "First",
+            "type": "string"
+          },
+          "format": {
+            "default": "ld",
+            "enum": [
+              "quick",
+              "standard",
+              "ld",
+              "pf"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "judge": {
+            "default": false,
+            "title": "Judge",
+            "type": "boolean"
+          },
+          "listen": {
+            "default": false,
+            "title": "Listen",
+            "type": "boolean"
+          },
+          "resolution": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Resolution",
+            "type": "string"
+          },
+          "side": {
+            "enum": [
+              "pro",
+              "con"
+            ],
+            "title": "Side",
+            "type": "string"
+          },
+          "speak": {
+            "default": false,
+            "title": "Speak",
+            "type": "boolean"
+          },
+          "topic": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 0,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Topic"
+          }
+        },
+        "required": [
+          "resolution",
+          "side"
+        ],
+        "title": "PracticeIn",
+        "type": "object"
+      },
+      "PracticeSaveIn": {
+        "properties": {
+          "notes": {
+            "default": "",
+            "maxLength": 50000,
+            "minLength": 0,
+            "title": "Notes",
+            "type": "string"
+          },
+          "title": {
+            "default": "",
+            "maxLength": 200,
+            "minLength": 0,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "title": "PracticeSaveIn",
+        "type": "object"
+      },
       "PrepIn": {
         "properties": {
           "seconds": {
@@ -1033,6 +1125,36 @@
           "message"
         ],
         "title": "ReportIn",
+        "type": "object"
+      },
+      "ResultIn": {
+        "properties": {
+          "round": {
+            "anyOf": [
+              {
+                "minimum": 1,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Round"
+          },
+          "winner": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Winner"
+          }
+        },
+        "title": "ResultIn",
         "type": "object"
       },
       "RoleIn": {
@@ -1382,6 +1504,54 @@
           "slug"
         ],
         "title": "TopicIn",
+        "type": "object"
+      },
+      "TournamentIn": {
+        "properties": {
+          "entrants": {
+            "items": {
+              "items": {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              "maxItems": 2,
+              "minItems": 1,
+              "type": "array"
+            },
+            "maxItems": 64,
+            "title": "Entrants",
+            "type": "array"
+          },
+          "format": {
+            "enum": [
+              "LD",
+              "PF",
+              "Policy"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "resolution": {
+            "maxLength": 1000,
+            "minLength": 3,
+            "title": "Resolution",
+            "type": "string"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "resolution",
+          "format",
+          "entrants"
+        ],
+        "title": "TournamentIn",
         "type": "object"
       }
     }
@@ -2001,7 +2171,7 @@
     },
     "/api/auth/push/test": {
       "post": {
-        "description": "A test notification to every browser you turned notifications on in. Counts come back.",
+        "description": "A test notification to every browser you turned notifications on in, and every iPhone. Counts come back.",
         "operationId": "push_test",
         "parameters": [],
         "responses": {
@@ -2857,6 +3027,128 @@
         "summary": "Search Names",
         "tags": [
           "names"
+        ]
+      }
+    },
+    "/api/practice": {
+      "get": {
+        "description": "Whether this team has practice rounds, their formats, whether they're spoken, and who outside the team's Scythe\ngets what a round holds, to be told before one starts.",
+        "operationId": "practice_offer",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Practice Offer",
+        "tags": [
+          "practice"
+        ]
+      },
+      "post": {
+        "operationId": "start_practice",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Start Practice",
+        "tags": [
+          "practice"
+        ]
+      }
+    },
+    "/api/practice/{round_id}": {
+      "delete": {
+        "operationId": "discard_practice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "pattern": "^\\d{8}-\\d{6}-[a-z0-9-]{1,80}$",
+              "title": "Round Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        },
+        "summary": "Discard Practice",
+        "tags": [
+          "practice"
+        ]
+      }
+    },
+    "/api/practice/{round_id}/save": {
+      "post": {
+        "description": "The finished round, fetched from the service and saved as rounds/<n>.md, one commit, its quotes checked.",
+        "operationId": "save_practice",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "round_id",
+            "required": true,
+            "schema": {
+              "maxLength": 100,
+              "pattern": "^\\d{8}-\\d{6}-[a-z0-9-]{1,80}$",
+              "title": "Round Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PracticeSaveIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Save Practice",
+        "tags": [
+          "practice"
         ]
       }
     },
@@ -4637,6 +4929,164 @@
         "summary": "Create Topic",
         "tags": [
           "topics"
+        ]
+      }
+    },
+    "/api/tournaments": {
+      "get": {
+        "operationId": "list_tournaments",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "List Tournaments",
+        "tags": [
+          "tournaments"
+        ]
+      },
+      "post": {
+        "description": "Draw a bracket for these members. Any member may; whoever does runs it.",
+        "operationId": "make_tournament",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TournamentIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Make Tournament",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/tournaments/members": {
+      "get": {
+        "description": "The team's members, by handle: who can be entered.",
+        "operationId": "who_can_enter",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Who Can Enter",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/tournaments/{n}": {
+      "get": {
+        "operationId": "get_tournament",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "n",
+            "required": true,
+            "schema": {
+              "title": "N",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Get Tournament",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/tournaments/{n}/call-off": {
+      "post": {
+        "operationId": "call_off",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "n",
+            "required": true,
+            "schema": {
+              "title": "N",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Call Off",
+        "tags": [
+          "tournaments"
+        ]
+      }
+    },
+    "/api/tournaments/{n}/matches/{match}": {
+      "put": {
+        "operationId": "decide_match",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "n",
+            "required": true,
+            "schema": {
+              "title": "N",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "path",
+            "name": "match",
+            "required": true,
+            "schema": {
+              "title": "Match",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResultIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Decide Match",
+        "tags": [
+          "tournaments"
         ]
       }
     }
