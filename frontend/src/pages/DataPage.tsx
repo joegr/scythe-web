@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { api, download } from '../lib/api'
+import { plural, type TeamPlay } from '../lib/play'
 import { useSignedIn } from '../lib/session'
 
 interface ModelRun {
@@ -18,6 +20,7 @@ const matchRate = (r: ModelRun) => {
 export default function DataPage() {
   const signedIn = useSignedIn()
   const [model, setModel] = useState<ModelStatus | null>(null)
+  const [play, setPlay] = useState<TeamPlay | null>(null)
   const [learning, setLearning] = useState<number | null>(null)
   const [message, setMessage] = useState<string | null>(null)
 
@@ -25,6 +28,7 @@ export default function DataPage() {
     api<ModelStatus>('GET', '/model').then((m) => { setModel(m); if (!m.training) setLearning(null) }).catch((e) => setMessage(e.message))
   }, [])
   useEffect(reload, [reload])
+  useEffect(() => { api<TeamPlay>('GET', '/play/team').then(setPlay, () => {}) }, [])
   useEffect(() => {
     if (!model?.training) return
     const t = setInterval(reload, 3_000)
@@ -60,6 +64,23 @@ export default function DataPage() {
           {signedIn && (
             <button className="link" disabled={model.training} onClick={learn}>learn the team’s cutting</button>
           )}
+        </section>
+      )}
+      {play && (
+        <section className="gap">
+          <h2>Finding quotes</h2>
+          <p>Cards you’ve approved, with marks on them: {play.learning_from} of the {play.teach_from} it takes before Scythe’s suggestions are worth much.</p>
+          <div className="meter" role="img" aria-label={`${play.learning_from} of ${play.teach_from} cards`}><i style={{ width: `${Math.min(100, (play.learning_from / play.teach_from) * 100)}%` }} /></div>
+          <p>{play.claims.length ? `${plural(play.settled, 'claim')} settled of the ${play.claims.length} played, with at least two of you behind the same words.` : 'Nobody has played yet.'} <Link to="/play">play</Link></p>
+          {play.claims.length > 0 && (
+            <ul className="list">
+              {play.claims.map((c) => (
+                <li key={c.card}><Link to={`/cards/${c.card}`}>{c.tag}</Link><br />
+                  {!c.settled ? `Cut by ${c.people}, and no two agree yet.` : c.on_card ? `${c.agree} agree on the card’s words.` : `${c.agree} agree on other words than the card’s.`}</li>
+              ))}
+            </ul>
+          )}
+          {play.settled > 0 && <button className="link" onClick={() => get('/play/quotes.jsonl', 'scythe-quotes.jsonl')}>settled quotes, for spaCy</button>}
         </section>
       )}
       <section className="gap">

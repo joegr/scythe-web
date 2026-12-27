@@ -60,6 +60,7 @@ Every team server serves the same API at `/api/`. The contract is [`api/openapi.
 | `/cases/` | The case editor: a separate app on the team's server, with its own pages and its own API (`/cases/api/…`, a member's token) |
 | `/api/cards`, `/api/spans`, … | Structured edits: each is a commit, then a re-index. Also `history` and `backlinks`. |
 | `/api/search`, `/api/graph/…` | Full-text search and the knowledge graph |
+| `/api/play/…` | The quote game: a claim and its passage, blind cuts, marks, guesses to keep or drop, and the settled quotes for spaCy |
 | `/api/spacy/…`, `/api/model` | DocBin, Doc JSON and Prodigy exports and imports (an import is one commit), spancat training, suggestions |
 | `/.well-known/apple-app-site-association` | `webcredentials` for the iOS app's passkeys |
 
@@ -124,5 +125,7 @@ Every card is filed under a debate topic. When you create a card without one, Sc
 **Cutting.** In the reader, open a link, or paste text or page HTML (for paywalled articles, add the link, authors and publication yourself). Then select a passage, or paste a copied passage to locate it. The cut card is an exact substring of `Source.full_text`, and an `excerpt_of` edge records its character offsets. The card shows up immediately after tokenizing. A background job then runs NER, links entities and chunks, and summarizes the source.
 
 **Labeling.** Select text in the editor; the selection snaps to tokens. Press `1`–`3` (or a custom label's hotkey) to apply a label. Click a span to select it, `⌫` removes it, and `Enter` accepts a model suggestion. Labels belong to a `spans_key`, so custom ML labels can live in their own span groups.
+
+**Play.** The quote game (`features/29`) makes labels out of cutting: a claim over a passage, the member's cut before anyone else's is shown, the marks inside it, then guesses to keep or drop. Settled quotes download as Prodigy JSONL under the spans key `cut`; marks on a card nobody had marked, and kept guesses, are ordinary commits.
 
 **Training.** Train on the server (or use the Data page) to fit a `spancat` model on gold spans (`manual` and `import`). Then click **Suggest** on a card. Suggestions are pending spans in the index; accepting one commits it to the card file as gold, which closes the active-learning loop.

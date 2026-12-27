@@ -16,6 +16,7 @@ import DataPage from './pages/DataPage'
 import HomePage from './pages/HomePage'
 import LabelsPage from './pages/LabelsPage'
 import LibraryPage from './pages/LibraryPage'
+import PlayPage from './pages/PlayPage'
 import PrintPage from './pages/PrintPage'
 import SearchPage from './pages/SearchPage'
 
@@ -147,6 +148,7 @@ function Shell({ error }: { error: string | null }) {
             <NavLink to="/library">library</NavLink>
             {/* The case editor is served by the team's server (/cases/), not part of this app. */}
             <a href={`${config.apiBase()}/cases/`}>cases</a>
+            <NavLink to="/play">play</NavLink>
             <NavLink to="/timer">timer</NavLink>
             <NavLink to="/team">team</NavLink>
             <NavLink to="/labels">labels</NavLink>
@@ -170,6 +172,7 @@ function Shell({ error }: { error: string | null }) {
               <Route path="/data" element={<DataPage />} />
               <Route path="/labels" element={<LabelsPage />} />
               <Route path="/account" element={<AccountPage />} />
+              <Route path="/play" element={<PlayPage />} />
               <Route path="/timer" element={<TimerPage />} />
             </Routes>
           </main>
