@@ -251,3 +251,53 @@ textarea.card-tag.scan-line { font-weight: 600; }
   .timer-float { left: 0; right: 0; bottom: 0; justify-content: space-between; border: 0; border-top: 1px solid var(--ink);
     padding: .6rem 1rem calc(.6rem + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- the quote game (features/29) ---------- */
+.num { font-variant-numeric: tabular-nums; }
+.claim { font-weight: 600; }
+/* The field: a clump of stalks for each text, and the undertaker among them. */
+.field-view { display: block; width: 100%; height: 236px; overflow: visible; }
+.field-view .ink { fill: none; stroke: var(--ink); stroke-linecap: round; stroke-linejoin: round; }
+.field-view .halo { fill: none; stroke: var(--paper); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.field-view .clump { cursor: pointer; outline: none; }
+.field-view .hit { fill: transparent; }
+.field-view .pick { stroke: var(--ink); stroke-width: 3; opacity: 0; }
+.field-view .clump.on .pick, .field-view .clump:focus-visible .pick { opacity: 1; }
+.field-view text { font-size: 15px; text-anchor: middle; fill: var(--ink); }
+.field-view .standing text { font-weight: 600; }
+.field-caption { min-height: 3.4rem; }
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 5s ease-in-out infinite alternate; }
+@keyframes sway { from { transform: skewX(-1.6deg); } to { transform: skewX(2.2deg); } }
+.felled, .strip .cut { transform-box: fill-box; transform-origin: 0% 100%; animation: fell .9s cubic-bezier(.5, 0, .9, .6) forwards; }
+@keyframes fell { 60% { opacity: 1; } to { transform: translate(26px, 6px) rotate(76deg); opacity: 0; } }
+/* The passage: set larger and looser than a card, so a finger can tell one word from the next. */
+.words { font-size: clamp(1.08rem, 4.4vw, 1.25rem); line-height: 2; white-space: pre-line; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.words.still { cursor: auto; user-select: auto; -webkit-user-select: auto; }
+.words:focus { outline: none; }
+.words .w { padding: .22em 0; }
+.words .sel { background: var(--button-on); }
+.words .at { box-shadow: inset 0 -2px 0 var(--accent); }
+.words .t-hl.t-em { font-weight: 600; }
+.words .guess { text-decoration-thickness: 3px; }
+/* Everyone's cuts at once: a line as thick as the number of people behind the word. */
+.words .by-1, .words .by-2, .words .by-3 { text-decoration: underline 1px; text-underline-offset: .26em; text-decoration-skip-ink: none; }
+.words .by-2 { text-decoration-thickness: 3px; }
+.words .by-3 { text-decoration-thickness: 6px; }
+.words .by-none { color: #6d6a63; } /* 5:1 on paper */
+/* A stalk for every word of it, kept in sight while the passage scrolls. */
+.strip { display: block; width: 100%; height: 70px; padding: 4px 0; position: sticky; top: 0; z-index: 2; background: var(--paper); }
+.strip path { fill: none; stroke: var(--ink); stroke-width: 1.3; stroke-linecap: round; transform-box: fill-box; transform-origin: 50% 100%; transition: transform .2s; }
+.strip .lean { transform: rotate(16deg); stroke-width: 2.4; }
+/* What to do with the words, in reach of a thumb. */
+.play-bar { position: sticky; bottom: 0; z-index: 2; background: var(--paper); border-top: 1px solid var(--rule); padding: .75rem 0 calc(.75rem + env(safe-area-inset-bottom)); }
+.play-bar > * + * { margin-top: .6rem; }
+.nudge { display: inline-flex; gap: .4rem; align-items: baseline; white-space: nowrap; }
+.who { display: flex; gap: .6rem; align-items: baseline; justify-content: space-between; }
+.who .link { flex: none; }
+.meter { height: .6rem; border: 1px solid var(--ink); }
+.meter > i { display: block; height: 100%; background: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  .sway, .felled, .strip .cut { animation: none; }
+  .strip .cut { opacity: 0; }
+  .strip path { transition: none; }
+}

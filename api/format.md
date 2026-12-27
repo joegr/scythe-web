@@ -53,7 +53,7 @@ Alan Robock of Rutgers University found that <u>soot from burning</u> cities wou
 - **Offsets count UTF-16 code units,** as JavaScript and Swift strings do. `start_char` is inclusive and `end_char` exclusive. A character outside the BMP, like 🔥 or 𝒳, counts as two.
 - **`key`** is the spaCy spans key. `sc` holds debaters' marks. `ents` holds named entities, which only the index has, so files never hold `ents` spans.
 - **`style`** is how the label is drawn: `underline`, `highlight`, `emphasis`, or `custom`.
-- **`src`** says where the span came from: `manual` for a debater's mark, or the model that suggested it.
+- **`src`** says where the span came from: `manual` for a debater's mark, `scan` for one read off paper (with a `score`, how sure the reading was, until someone vouches for it), or the model that suggested it.
 - **A card with a source shares its spans with every card cut from the same words.** The spans live in the source's front matter; a card file holds its share of them, written by the server. When a save adds or removes a span, the server applies the change to the source and rewrites every card of that source, in one commit. A refreshed card has a new sha, so a save from its old version is a divergence (409).
 - **A card with no source** (or one whose words aren't in its source) keeps its own spans.
 

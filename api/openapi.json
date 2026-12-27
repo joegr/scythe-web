@@ -1,6 +1,78 @@
 {
   "components": {
     "schemas": {
+      "AnswerIn": {
+        "properties": {
+          "card": {
+            "minimum": 1,
+            "title": "Card",
+            "type": "integer"
+          },
+          "end_tok": {
+            "minimum": 0,
+            "title": "End Tok",
+            "type": "integer"
+          },
+          "keep": {
+            "title": "Keep",
+            "type": "boolean"
+          },
+          "label": {
+            "enum": [
+              "underline",
+              "highlight",
+              "emphasis"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "seconds": {
+            "default": 0,
+            "maximum": 3600,
+            "minimum": 0,
+            "title": "Seconds",
+            "type": "integer"
+          },
+          "start_tok": {
+            "minimum": 0,
+            "title": "Start Tok",
+            "type": "integer"
+          },
+          "to_end": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To End"
+          },
+          "to_start": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "To Start"
+          }
+        },
+        "required": [
+          "card",
+          "label",
+          "start_tok",
+          "end_tok",
+          "keep"
+        ],
+        "title": "AnswerIn",
+        "type": "object"
+      },
       "AppleIn": {
         "properties": {
           "ceremony": {
@@ -392,6 +464,80 @@
         "title": "CardPatch",
         "type": "object"
       },
+      "ChoiceIn": {
+        "properties": {
+          "by": {
+            "default": "",
+            "maxLength": 60,
+            "title": "By",
+            "type": "string"
+          },
+          "choice": {
+            "enum": [
+              "own",
+              "card",
+              "member",
+              "neither"
+            ],
+            "title": "Choice",
+            "type": "string"
+          },
+          "seconds": {
+            "default": 0,
+            "maximum": 3600,
+            "minimum": 0,
+            "title": "Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "choice"
+        ],
+        "title": "ChoiceIn",
+        "type": "object"
+      },
+      "CutIn": {
+        "properties": {
+          "end_tok": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Tok"
+          },
+          "none": {
+            "default": false,
+            "title": "None",
+            "type": "boolean"
+          },
+          "seconds": {
+            "default": 0,
+            "maximum": 3600,
+            "minimum": 0,
+            "title": "Seconds",
+            "type": "integer"
+          },
+          "start_tok": {
+            "anyOf": [
+              {
+                "minimum": 0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Tok"
+          }
+        },
+        "title": "CutIn",
+        "type": "object"
+      },
       "EntryIn": {
         "properties": {
           "at": {
@@ -562,6 +708,60 @@
           "password"
         ],
         "title": "LoginIn",
+        "type": "object"
+      },
+      "MarkIn": {
+        "properties": {
+          "end_tok": {
+            "minimum": 0,
+            "title": "End Tok",
+            "type": "integer"
+          },
+          "label": {
+            "enum": [
+              "underline",
+              "highlight",
+              "emphasis"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "start_tok": {
+            "minimum": 0,
+            "title": "Start Tok",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "label",
+          "start_tok",
+          "end_tok"
+        ],
+        "title": "MarkIn",
+        "type": "object"
+      },
+      "MarksIn": {
+        "properties": {
+          "marks": {
+            "items": {
+              "$ref": "#/components/schemas/MarkIn"
+            },
+            "maxItems": 200,
+            "title": "Marks",
+            "type": "array"
+          },
+          "seconds": {
+            "default": 0,
+            "maximum": 3600,
+            "minimum": 0,
+            "title": "Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "marks"
+        ],
+        "title": "MarksIn",
         "type": "object"
       },
       "MeIn": {
@@ -1275,6 +1475,17 @@
           "label": {
             "title": "Label",
             "type": "string"
+          },
+          "score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Score"
           },
           "src": {
             "default": "scan",
@@ -2857,6 +3068,246 @@
         "summary": "Search Names",
         "tags": [
           "names"
+        ]
+      }
+    },
+    "/api/play": {
+      "get": {
+        "description": "What stands to be cut, what this member has made, and how far the team is.",
+        "operationId": "field",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Field",
+        "tags": [
+          "play"
+        ]
+      }
+    },
+    "/api/play/claims/{card_id}": {
+      "get": {
+        "description": "A claim and the passage to find it in. Nothing here says where the card was cut.",
+        "operationId": "claim",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Claim",
+        "tags": [
+          "play"
+        ]
+      }
+    },
+    "/api/play/claims/{card_id}/choice": {
+      "post": {
+        "description": "Which cut they'd read in a round, having seen them all. Taking someone else's is a second vote for it.",
+        "operationId": "choose",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChoiceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Choose",
+        "tags": [
+          "play"
+        ]
+      }
+    },
+    "/api/play/claims/{card_id}/cut": {
+      "post": {
+        "description": "A member's cut, made without seeing anyone's. It can't be made again: the answer shows the others'.",
+        "operationId": "cut",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CutIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Cut",
+        "tags": [
+          "play"
+        ]
+      }
+    },
+    "/api/play/claims/{card_id}/marks": {
+      "post": {
+        "description": "The marks inside the quote they chose, all of them at once: whatever is left unmarked was left out on purpose.\nWhen the quote agrees with the card's own and nobody has marked the card, the ones inside the card become its marks,\nin one commit.",
+        "operationId": "marks",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "card_id",
+            "required": true,
+            "schema": {
+              "title": "Card Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MarksIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Marks",
+        "tags": [
+          "play"
+        ]
+      }
+    },
+    "/api/play/guesses": {
+      "get": {
+        "description": "Marks Scythe would make, or read off paper and isn't sure of, for a yes or a no.",
+        "operationId": "guesses",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Guesses",
+        "tags": [
+          "play"
+        ]
+      },
+      "post": {
+        "description": "Keep a guess (where it is, or moved to better words) and it's a mark on the card, by whoever kept it. Drop it\nand Scythe won't offer it on that card again; a mark misread off paper comes off the card.",
+        "operationId": "answer",
+        "parameters": [],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Created"
+          }
+        },
+        "summary": "Answer",
+        "tags": [
+          "play"
+        ]
+      }
+    },
+    "/api/play/quotes.jsonl": {
+      "get": {
+        "description": "The quotes the team agrees on, for spaCy: one passage to a line.",
+        "operationId": "quotes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Quotes",
+        "tags": [
+          "play"
+        ]
+      }
+    },
+    "/api/play/team": {
+      "get": {
+        "description": "How far the team is: the claims two people agree on, and the cards its model would learn from.",
+        "operationId": "team",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        },
+        "summary": "Team",
+        "tags": [
+          "play"
         ]
       }
     },
